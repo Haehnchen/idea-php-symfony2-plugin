@@ -115,4 +115,17 @@ public class FormOptionGotoCompletionRegistrarTest extends SymfonyLightCodeInsig
             PlatformPatterns.psiElement(StringLiteralExpression.class).withText("'grouping'")
         );
     }
+
+    public void testFormReferenceCompletionProviderForHelperMethodOptions() {
+        String code = "<?php\n" +
+            "/** @var $builder \\Symfony\\Component\\Form\\FormBuilderInterface */\n" +
+            "$builder->add('foo', \\Foo\\Form\\BarWithHelperMethods::class, ['%s'])";
+
+        assertCompletionContains(PhpFileType.INSTANCE, code.formatted("<caret>"), "helper_option", "nested_helper_option");
+        assertCompletionNotContains(PhpFileType.INSTANCE, code.formatted("<caret>"), "unused_helper_option");
+
+        assertNavigationMatch(PhpFileType.INSTANCE, code.formatted("nested_helper_option<caret>"),
+            PlatformPatterns.psiElement(StringLiteralExpression.class).withText("'nested_helper_option'")
+        );
+    }
 }
