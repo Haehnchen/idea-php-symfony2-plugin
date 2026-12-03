@@ -13,7 +13,7 @@ public enum FormOptionEnum {
         return switch (s) {
             case "setDefault" -> DEFAULT;
             case "setRequired" -> REQUIRED;
-            case "setDefined", "setOptional" -> DEFINED;
+            case "setDefined", "setOptional", "define" -> DEFINED;
             default -> UNKNOWN;
         };
 
