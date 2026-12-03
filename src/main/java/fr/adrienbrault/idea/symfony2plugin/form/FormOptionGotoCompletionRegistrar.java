@@ -15,6 +15,7 @@ import fr.adrienbrault.idea.symfony2plugin.codeInsight.utils.GotoCompletionUtil;
 import fr.adrienbrault.idea.symfony2plugin.form.util.FormOptionsUtil;
 import fr.adrienbrault.idea.symfony2plugin.form.util.FormUtil;
 import fr.adrienbrault.idea.symfony2plugin.form.util.FormTypeGuessUtilKt;
+import fr.adrienbrault.idea.symfony2plugin.form.util.TypeOptionsUtilKt;
 import fr.adrienbrault.idea.symfony2plugin.form.visitor.FormOptionLookupVisitor;
 import fr.adrienbrault.idea.symfony2plugin.form.visitor.FormOptionTargetVisitor;
 import fr.adrienbrault.idea.symfony2plugin.util.MethodMatcher;
@@ -97,6 +98,12 @@ public class FormOptionGotoCompletionRegistrar implements GotoCompletionRegistra
                             if (PhpElementsUtil.isMethodReferenceInstanceOf((MethodReference) context, FormUtil.PHP_FORM_BUILDER_SIGNATURES)) {
                                 return getMatchingOption((ParameterList) parameterList, psiElement);
                             }
+                        }
+
+                        // any other call with "type" and "options" parameter
+                        String type = TypeOptionsUtilKt.getOptionsType((MethodReference) context, arrayCreationExpression);
+                        if (type != null) {
+                            return new FormReferenceCompletionProvider(psiElement, Collections.singleton(type));
                         }
                     }
                 }
