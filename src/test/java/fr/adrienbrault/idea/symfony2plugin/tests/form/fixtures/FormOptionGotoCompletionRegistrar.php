@@ -19,4 +19,32 @@ namespace Foo\Form {
             return 'foo';
         }
     }
+
+    class BarWithHelperMethods {
+        public function configureOptions($resolver)
+        {
+            $this->configureHelperOptions($resolver);
+        }
+
+        private function configureHelperOptions($options)
+        {
+            $options->setDefaults([
+                'helper_option' => null,
+            ]);
+
+            self::configureNestedHelperOptions(true, $options);
+        }
+
+        private static function configureNestedHelperOptions($flag, $resolver)
+        {
+            $resolver->setRequired('nested_helper_option');
+        }
+
+        private function configureUnusedOptions($resolver)
+        {
+            $resolver->setDefaults([
+                'unused_helper_option' => null,
+            ]);
+        }
+    }
 }

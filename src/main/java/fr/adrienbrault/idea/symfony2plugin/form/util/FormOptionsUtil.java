@@ -305,7 +305,14 @@ public class FormOptionsUtil {
                 continue;
             }
 
-            Collection<MethodReference> tests = PsiTreeUtil.findChildrenOfType(method, MethodReference.class);
+            Collection<MethodReference> tests = new ArrayList<>();
+            Parameter[] methodParameters = method.getParameters();
+            if (methodParameters.length > 0) {
+                collectOptionMethodReferences(phpClass, method, methodParameters[0].getName(), tests, new HashSet<>());
+            } else {
+                tests.addAll(PsiTreeUtil.findChildrenOfType(method, MethodReference.class));
+            }
+
             for(MethodReference methodReference: tests) {
                 if(PhpElementsUtil.isEqualMethodReferenceName(methodReference, "setDefaults")) {
                     PsiElement[] parameters = methodReference.getParameters();
@@ -356,6 +363,43 @@ public class FormOptionsUtil {
                             getDefaultOptions(phpClassInner, formClass, visitor, depth);
                         }
                     }
+                }
+            }
+        }
+    }
+
+    /**
+     * Collects the method references of an options method and of the methods of the same class it hands its resolver to:
+     *
+     * public function configureOptions(OptionsResolver $resolver) {
+     *   $this->configureFooOptions($resolver);
+     * }
+     */
+    private static void collectOptionMethodReferences(@NotNull PhpClass phpClass, @NotNull Method method, @NotNull String resolverName, @NotNull Collection<MethodReference> references, @NotNull Set<Method> visited) {
+        if (!visited.add(method)) {
+            return;
+        }
+
+        for (MethodReference reference : PsiTreeUtil.findChildrenOfType(method, MethodReference.class)) {
+            references.add(reference);
+
+            String name = reference.getName();
+            PhpPsiElement classReference = reference.getClassReference();
+            boolean isThis = classReference instanceof Variable variable && "this".equals(variable.getName());
+            boolean isSelf = classReference instanceof ClassReference && ("self".equals(classReference.getName()) || "static".equals(classReference.getName()));
+            if (name == null || !(isThis || isSelf)) {
+                continue;
+            }
+
+            PsiElement[] arguments = reference.getParameters();
+            for (int i = 0; i < arguments.length; i++) {
+                if (!(arguments[i] instanceof Variable argument) || !resolverName.equals(argument.getName())) {
+                    continue;
+                }
+
+                Method helper = phpClass.findMethodByName(name);
+                if (helper != null && i < helper.getParameters().length) {
+                    collectOptionMethodReferences(phpClass, helper, helper.getParameters()[i].getName(), references, visited);
                 }
             }
         }
