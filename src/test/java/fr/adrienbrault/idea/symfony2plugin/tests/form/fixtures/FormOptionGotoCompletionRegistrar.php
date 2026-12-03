@@ -13,6 +13,8 @@ namespace Foo\Form {
                 GLOBAL_CONST_OPTION => null,
                 GLOBAL_CONST_DEFINE => null,
             ]);
+
+            $resolver->define('configure_define')->default(null)->allowedTypes('null', 'string');
         }
 
         public function getName() {

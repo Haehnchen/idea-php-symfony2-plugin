@@ -40,7 +40,7 @@ public class FormOptionsUtil {
      * Methods which provides possible form options on first parameter
      */
     private static final String[] OPTIONS_VIA_METHOD_PARAMETER = {
-        "setRequired", "setOptional", "setDefined", "setDefault",
+        "setRequired", "setOptional", "setDefined", "setDefault", "define",
         "setAllowedValues", "addAllowedValues", "setAllowedTypes", "addAllowedTypes"
     };
 

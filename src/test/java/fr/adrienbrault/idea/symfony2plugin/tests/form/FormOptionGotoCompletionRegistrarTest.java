@@ -64,6 +64,20 @@ public class FormOptionGotoCompletionRegistrarTest extends SymfonyLightCodeInsig
         }
     }
 
+    public void testFormReferenceCompletionProviderForDefineOption() {
+        assertCompletionContains(PhpFileType.INSTANCE, "<?php\n" +
+                "/** @var $builder \\Symfony\\Component\\Form\\FormBuilderInterface */\n" +
+                "$builder->add('foo', \\Foo\\Form\\Bar::class, ['<caret>'])",
+            "configure_define"
+        );
+
+        assertNavigationMatch(PhpFileType.INSTANCE, "<?php\n" +
+                "/** @var $builder \\Symfony\\Component\\Form\\FormBuilderInterface */\n" +
+                "$builder->add('foo', \\Foo\\Form\\Bar::class, ['configure_define<caret>' => null])",
+            PlatformPatterns.psiElement(StringLiteralExpression.class).withText("'configure_define'")
+        );
+    }
+
     public void testFormReferenceCompletionProviderForDefaultOptionsParameter() {
         assertCompletionContains(PhpFileType.INSTANCE, "<?php\n" +
                 "/** @var $resolver \\Symfony\\Component\\OptionsResolver\\OptionsResolver */\n" +
